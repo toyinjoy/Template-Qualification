@@ -1,0 +1,237 @@
+\chapter{Methodology}
+\label{chap:methodology}
+
+This chapter presents the methodology used to generate and evaluate separability-aware synthetic tabular data. The central objective is not just to create synthetic records that resemble the observed data distribution, but to generate standalone synthetic datasets that preserve empirical realism while improving the separability of a binary clinical outcome. The method was applied to two binary classification settings: COVID-19 hospital mortality, where the target is \texttt{obito}, and Vigitel obesity, where the target is \texttt{obesity}. In both settings, synthetic data were not appended to real data for augmentation. Instead, each synthetic dataset was evaluated independently and through train-on-synthetic, test-on-real transfer experiments.
+
+\section{Motivation}
+\label{sec:methodology_motivation}
+
+Modern tabular generators such as CTGAN are designed to approximate the joint distribution of mixed-type tabular data \citep{xu2019ctgan}. This objective is necessary for realistic synthesis, but it is not sufficient when the scientific goal is downstream classification. In practice, a generator may preserve marginal feature distributions while weakening the class boundary that a classifier must learn. This is an objective mismatch: the generator optimises distributional realism, whereas the downstream task is judged by discriminative utility, separability, class-conditional structure, and clinical or behavioural plausibility.
+
+The proposed method, called SepAware, addresses this mismatch by reformulating synthetic data generation as a two-stage process. First, a standard generator produces a large candidate pool of plausible synthetic records. Second, a transparent post-generation selector ranks these candidates using a multi-objective score that combines realism, separability, and domain-anchor preservation. This design keeps the generative model stable while making the selection criterion explicit, auditable, and suitable for ablation.
+
+\section{Problem Formulation}
+\label{sec:problem_formulation}
+
+Let the real dataset be
+\begin{equation}
+    \mathcal{D}_{R} = \{(x_i, y_i)\}_{i=1}^{n},
+\end{equation}
+where $x_i \in \mathbb{R}^{d}$ denotes the encoded feature vector and $y_i \in \{0,1\}$ denotes the binary target. A standard generator $G$ is trained on $\mathcal{D}_{R}$ and used to sample a candidate synthetic pool
+\begin{equation}
+    \mathcal{C} = \{(\tilde{x}_j, \tilde{y}_j)\}_{j=1}^{m},
+    \qquad m = \alpha n,
+\end{equation}
+where $\alpha$ is the candidate-pool multiplier. In the experiments, $\alpha=5$, meaning that five times as many synthetic candidates were generated as the size of the reference dataset. The goal is to select a subset
+\begin{equation}
+    \mathcal{S} \subset \mathcal{C}, \qquad |\mathcal{S}| = n,
+\end{equation}
+that remains realistic, improves class separability, and preserves important domain relationships. Where possible, the selected subset also preserves the real class counts, so that improved performance cannot be explained simply by changing the target prevalence.
+
+The exact version of this problem can be interpreted as a constrained multi-objective subset-selection problem. Searching over all possible subsets of size $n$ from $m$ candidates is combinatorial and computationally infeasible for realistic values of $m$ and $n$. Therefore, SepAware uses a tractable ranking-based heuristic: each candidate row receives a scalar score, rows are ranked by this score, and the top-ranked rows are selected subject to class-count constraints.
+
+\section{SepAware Candidate Selection}
+\label{sec:sepaware_selection}
+
+Each candidate $(\tilde{x}, \tilde{y})$ is scored using three row-level components:
+\begin{equation}
+    S_{\mathrm{final}}(\tilde{x},\tilde{y})
+    =
+    S_{\mathrm{realism}}(\tilde{x})
+    +
+    \lambda_{\mathrm{sep}} S_{\mathrm{sep}}(\tilde{x},\tilde{y})
+    +
+    \lambda_{\mathrm{anchor}} S_{\mathrm{anchor}}(\tilde{x},\tilde{y}).
+    \label{eq:final_score}
+\end{equation}
+
+The parameters $\lambda_{\mathrm{sep}}$ and $\lambda_{\mathrm{anchor}}$ are fixed globally for one selection run. They are not computed separately for each row and they are not part of the separability score itself. Instead, they control how much the already-computed separability and anchor-preservation scores influence the final candidate ranking. This makes the lambda grid a sensitivity analysis over the selection objective.
+
+\subsection{Realism Score}
+\label{subsec:realism_score}
+
+The realism score rewards synthetic rows that lie close to the empirical real-data manifold. Let $z(\cdot)$ denote the encoded and scaled representation of a row. The nearest-neighbor distance from a synthetic candidate to the real dataset is
+\begin{equation}
+    d_R(\tilde{x}) = \min_{i \in \{1,\ldots,n\}} 
+    \left\| z(\tilde{x}) - z(x_i) \right\|_2 .
+\end{equation}
+This distance is transformed into a normalized realism score:
+\begin{equation}
+    S_{\mathrm{realism}}(\tilde{x})
+    =
+    1 - \mathrm{norm}_{0,1}\left(d_R(\tilde{x})\right),
+    \label{eq:realism_score}
+\end{equation}
+where $\mathrm{norm}_{0,1}(\cdot)$ denotes robust min-max normalization to the interval $[0,1]$. High values indicate that the synthetic row is close to observed real profiles; low values indicate that the row may be unrealistic or out-of-distribution.
+
+\subsection{Separability Score}
+\label{subsec:separability_score}
+
+The separability score rewards candidates that have clearer class identity under the geometry of the real data. For a synthetic candidate $(\tilde{x},\tilde{y})$, define the nearest hit as the closest real row with the same class and the nearest miss as the closest real row with the opposite class:
+\begin{align}
+    d_{\mathrm{hit}}(\tilde{x},\tilde{y})
+    &= \min_{i:y_i=\tilde{y}}
+    \left\| z(\tilde{x}) - z(x_i) \right\|_2,\\
+    d_{\mathrm{miss}}(\tilde{x},\tilde{y})
+    &= \min_{i:y_i\neq\tilde{y}}
+    \left\| z(\tilde{x}) - z(x_i) \right\|_2.
+\end{align}
+The row-level margin is then
+\begin{equation}
+    M(\tilde{x},\tilde{y})
+    =
+    d_{\mathrm{miss}}(\tilde{x},\tilde{y})
+    -
+    d_{\mathrm{hit}}(\tilde{x},\tilde{y}).
+    \label{eq:row_margin}
+\end{equation}
+A positive margin means that the candidate is closer to real records of its own class than to records of the opposite class. This nearest-hit/nearest-miss logic is consistent with margin-based and Relief-family ideas in instance-based learning \citep{urbanowicz2018relief}.
+
+To reduce dependence on distance alone, a classifier $f_R$ is trained only on the real data. The classifier estimates the probability that the synthetic row belongs to its assigned synthetic class:
+\begin{equation}
+    P_R(\tilde{y}\mid \tilde{x}) = f_R(\tilde{x})_{\tilde{y}}.
+\end{equation}
+The separability score is
+\begin{equation}
+    S_{\mathrm{sep}}(\tilde{x},\tilde{y})
+    =
+    \frac{1}{2}\mathrm{norm}_{0,1}\left(M(\tilde{x},\tilde{y})\right)
+    +
+    \frac{1}{2}\mathrm{norm}_{0,1}\left(P_R(\tilde{y}\mid \tilde{x})\right).
+    \label{eq:separability_score}
+\end{equation}
+Thus, $S_{\mathrm{sep}}$ is high when the candidate is geometrically closer to its own class and when a model trained on real data considers its label plausible.
+
+\subsection{Anchor-Preservation Score}
+\label{subsec:anchor_score}
+
+Realistic synthetic data should not improve separability by destroying scientifically meaningful relationships. The anchor-preservation score rewards candidates that remain compatible with predeclared domain anchors. For the COVID experiment, anchors included age, sex, smoking, cirrhosis, and relevant comorbidities. For the Vigitel obesity experiment, anchors included age, sex, smoking, inactivity, physical activity, diabetes, hypertension, dyslipidemia, diet-related variables, and schooling.
+
+Let $\mathcal{A}$ denote the set of anchor variables. The score is computed as
+\begin{equation}
+    S_{\mathrm{anchor}}(\tilde{x},\tilde{y})
+    =
+    \frac{1}{|\mathcal{A}|}
+    \sum_{a \in \mathcal{A}}
+    c_a(\tilde{x}_a,\tilde{y}),
+    \label{eq:anchor_score}
+\end{equation}
+where $c_a$ measures compatibility with the real anchor-target pattern. For continuous anchors, compatibility is based on distance from the real class-conditional mean, scaled by the class-conditional standard deviation. For discrete anchors, compatibility is based on the real target rate associated with that anchor value. Consequently, a high anchor score means that the candidate improves separability without contradicting the observed domain-relevant relationships.
+
+\section{Lambda Grid and Model Selection}
+\label{sec:lambda_grid}
+
+The method uses a small grid of global lambda values:
+\begin{equation}
+    \lambda_{\mathrm{sep}} \in \{0, 0.25, 0.5, 1.0\},
+    \qquad
+    \lambda_{\mathrm{anchor}} \in \{0, 0.25, 0.5\}.
+    \label{eq:lambda_grid}
+\end{equation}
+These values are not learned by CTGAN. They are hyperparameters that define a controlled sensitivity analysis over the selection objective. A value of $0$ removes that objective from the final ranking, $0.25$ gives it weak influence, $0.5$ gives it moderate influence, and $1.0$ gives separability influence comparable to realism. Anchor preservation is capped at $0.5$ because it is treated as a guardrail rather than the primary objective.
+
+For each fixed pair $(\lambda_{\mathrm{sep}}, \lambda_{\mathrm{anchor}})$, all candidate rows are scored using the same rule in Equation~\ref{eq:final_score}. This produces one ranked list and one selected synthetic dataset. The selected datasets from all lambda configurations are then compared using data quality, class separability, anchor preservation, and downstream classifier utility. Therefore, lambda selection is not arbitrary row-wise tuning; it is a global, reproducible model-selection step.
+
+\begin{algorithm}[ht]
+\caption{SepAware synthetic dataset selection}
+\label{alg:sepaware}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} real dataset $\mathcal{D}_R$, generator $G$, multiplier $\alpha$, lambda grid $\Lambda$
+\STATE Train $G$ on $\mathcal{D}_R$
+\STATE Sample candidate pool $\mathcal{C}$ with $|\mathcal{C}|=\alpha|\mathcal{D}_R|$
+\STATE Compute $S_{\mathrm{realism}}$, $S_{\mathrm{sep}}$, and $S_{\mathrm{anchor}}$ for each candidate
+\FOR{each $(\lambda_{\mathrm{sep}},\lambda_{\mathrm{anchor}})\in\Lambda$}
+    \STATE Compute $S_{\mathrm{final}}$ using Equation~\ref{eq:final_score}
+    \STATE Rank candidates by $S_{\mathrm{final}}$
+    \STATE Select top candidates while preserving target class counts
+    \STATE Evaluate the selected dataset using quality, separability, anchor, and utility metrics
+\ENDFOR
+\STATE \textbf{Return:} best selected synthetic dataset and full lambda sensitivity table
+\end{algorithmic}
+\end{algorithm}
+
+\section{Pipeline Architecture}
+\label{sec:pipeline_architecture}
+
+Figure~\ref{fig:sepaware_pipeline} summarizes the SepAware architecture. The generator is responsible for producing plausible candidates, while the selector is responsible for choosing candidates that balance realism, class separability, and domain preservation.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm,
+    block/.style={rectangle, rounded corners, draw=black!60, fill=blue!7,
+        minimum width=1.75cm, minimum height=0.78cm, align=center, font=\scriptsize},
+    score/.style={rectangle, rounded corners, draw=black!60, fill=green!8,
+        minimum width=1.70cm, minimum height=0.58cm, align=center, font=\scriptsize},
+    arrow/.style={-{Latex[length=1.8mm]}, thick},
+    group/.style={rectangle, rounded corners, draw=black!35, dashed, inner sep=0.15cm}
+]
+\node[block] (real) {Real\\data\\$\mathcal{D}_R$};
+\node[block, right=of real] (ctgan) {Train\\CTGAN\\$G$};
+\node[block, right=of ctgan] (pool) {Candidate\\pool\\$\mathcal{C}$};
+
+\node[score, right=0.75cm of pool] (realism) {Realism};
+\node[score, below=0.18cm of realism] (sep) {Separability};
+\node[score, below=0.18cm of sep] (anchor) {Anchor};
+\node[group, fit=(realism)(sep)(anchor), label={[font=\scriptsize]above:row scores}] (scores) {};
+
+\node[block, right=0.75cm of sep] (final) {Weighted\\final\\score};
+\node[block, right=of final] (select) {Rank \&\\select};
+\node[block, right=of select] (eval) {Evaluate\\synthetic\\data};
+
+\draw[arrow] (real) -- (ctgan);
+\draw[arrow] (ctgan) -- (pool);
+\draw[arrow] (pool) -- (scores);
+\draw[arrow] (realism) -- (final);
+\draw[arrow] (sep) -- (final);
+\draw[arrow] (anchor) -- (final);
+\draw[arrow] (final) -- (select);
+\draw[arrow] (select) -- (eval);
+\end{tikzpicture}%
+}
+\caption{Architecture of the SepAware post-generation selection pipeline.}
+\label{fig:sepaware_pipeline}
+\end{figure}
+
+\section{Evaluation Protocol}
+\label{sec:evaluation_protocol}
+
+The methodology evaluates each synthetic dataset from four perspectives. First, data quality is assessed using numerical distribution similarity, categorical proportion differences, correlation-matrix similarity, duplicate-row checks, and nearest-neighbour distance to the real data. These checks are aligned with the broader synthetic-data evaluation literature, which emphasises fidelity, utility, and privacy rather than a single score \citep{bourou2024syntheval,hernandez2025synthetic}.
+
+Second, class separability is measured using three metrics. The silhouette score \citep{rousseeuw1987silhouettes}, computed with cosine distance, measures how well the two target classes separate in feature space:
+\begin{equation}
+    \mathrm{Silhouette}(i)
+    =
+    \frac{b_i-a_i}{\max(a_i,b_i)},
+\end{equation}
+where $a_i$ is the average distance from point $i$ to points in its own class and $b_i$ is the smallest average distance to points in the opposite class. The Separability Index with $k=1$ is
+\begin{equation}
+    \mathrm{SI}_{k=1}
+    =
+    \frac{1}{n}\sum_{i=1}^{n}
+    \mathbb{I}\left[y_i = y_{\mathrm{NN}(i)}\right],
+\end{equation}
+where $\mathrm{NN}(i)$ is the nearest neighbor of point $i$. The Hypothesis Margin with $k=1$ is
+\begin{equation}
+    \mathrm{HM}_{k=1}
+    =
+    \frac{1}{n}\sum_{i=1}^{n}
+    \left[
+    d(x_i,\mathrm{nearest\ miss})
+    -
+    d(x_i,\mathrm{nearest\ hit})
+    \right].
+\end{equation}
+Higher values indicate clearer class separation.
+
+Third, class structure and bias are evaluated using class counts, class proportions, imbalance ratio, target rates by anchor variables, standardized mean differences for continuous anchors, and binary-feature proportion differences between classes. This step directly tests whether synthetic data washes out clinically or behaviorally meaningful patterns.
+
+Fourth, downstream utility is evaluated using CatBoost, XGBoost, and TabPFN when available. Two evaluations are performed: synthetic-only train-test splits and train-on-synthetic, test-on-real transfer. The latter is the stronger test because the test set consists only of held-out real data. Macro-F1 is treated as the primary metric, with accuracy, precision, recall, and ROC-AUC reported when possible. Explainability is assessed using SHAP summaries for tree-based models, with attention to whether important features remain consistent across real, standard CTGAN, and SepAware datasets \citep{lundberg2017shap}.
+
+% \section{Methodological Defense}
+% \label{sec:methodological_defense}
+
+% SepAware is defensible for three reasons. First, it does not claim that synthetic data creates additional real information. It instead asks whether a standalone synthetic dataset can preserve enough useful structure to support classification and explanation. Second, the selection rule is transparent: every candidate receives interpretable realism, separability, and anchor-preservation scores. Third, the lambda grid provides a built-in sensitivity analysis. By comparing the selected distributions under each lambda pair, one can observe whether stronger separability pressure changes the resulting synthetic population in scientifically acceptable ways.
+
+% The method should not be interpreted as proof of causal truth or universal superiority. It is a controlled heuristic for selecting from a generated candidate pool under multiple constraints. Its exact combinatorial formulation would be expensive to solve, but the ranking approximation is computationally tractable and empirically auditable. Future work should include multi-seed stability analysis, alternative candidate-pool sizes, survey-weight-aware evaluation for Vigitel, stronger privacy testing, and comparison with diffusion-based tabular generators.
