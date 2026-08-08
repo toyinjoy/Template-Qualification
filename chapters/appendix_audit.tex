@@ -11,8 +11,8 @@ Artefact & Status & Manuscript treatment\\
 Artefact & Status & Manuscript treatment\\
 \midrule
 \endhead
-HealthSyn paper and figures & Executed prior study & Fidelity, coverage, utility, and privacy results reported with original scope.\\
-SepAware fixed-lambda notebooks and advisor CSVs & Executed exploratory studies & Used for lambda trade-off and motivation; not treated as confirmatory.\\
+Older dataset-specific fixed-lambda notebooks & Superseded single-split studies & Excluded from numerical claims because they use one 75/25 split.\\
+Combined SepAware fixed-lambda notebook & Executed five-fold study & Authority for fold-level fixed-lambda comparisons.\\
 Protocol-audited $2^2$ CV notebook & Executed & Used for earlier condition summaries and correlation interpretation.\\
 Replicated factorial ANOVA notebook with results & Latest executed experiment & Authority for the 40 fold responses, ANOVA, effects, and diagnostics.\\
 Factorial assumption-test script/CSVs & Executed after latest notebook & Authority for expanded residual tests and classical-versus-blocked sensitivity analysis.\\
@@ -26,6 +26,6 @@ Business analytics notebooks & Out of scientific scope & Excluded.\\
 
 \section{Result-authority decisions}
 
-The latest factorial experiment differs numerically from earlier protocol-audited slide notes because it is a later run. This manuscript uses the latest exported observations consistently. The classical unblocked Aula~5 decomposition treats folds as replications and assigns COVID 88.62\% error and Vigitel 3.08\% error. The primary manuscript uses the blocked model, which separates fold variation and yields 66.72\% and 1.42\%, respectively. Both calculations exist in the repository; their denominators answer different questions.
+The newly rerun factorial experiment differs numerically from earlier protocol-audited slide notes because CTGAN is stochastic even under the recorded software stack. This manuscript uses the new executed observations consistently. The classical unblocked Aula~5 decomposition treats folds as replications and assigns COVID 90.01\% error and Vigitel 16.92\% error. The primary manuscript uses the blocked model, which separates fold variation and yields 81.53\% and 3.59\%, respectively. Both calculations exist in the repository; their denominators answer different questions.
 
 No Real+Synthetic results are created for SepAware because its completed factorial protocol evaluates standalone synthetic datasets. Conversely, DACPF is explicitly an augmentation experiment and is labelled Real+Synthetic. Missing AUPRC, calibrated probabilities, formal membership inference, and external validation are not imputed.

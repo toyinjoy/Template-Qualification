@@ -3,9 +3,9 @@
 
 \section{Evaluation regimes}
 
-Three regimes occur in the repository and are kept distinct:
+All reported predictive estimates use five-fold stratified cross-validation. The complete pipeline is refitted within each training fold, and the untouched real validation fold supplies the score. Three regimes are kept distinct:
 \begin{description}[leftmargin=3.4cm,style=nextline]
-\item[\ra{} (TRTR)] train and test on disjoint real partitions; this is the predictive reference.
+\item[\ra{} (TRTR)] train on four real folds and evaluate on the fifth real fold; this is the predictive reference.
 \item[\sr{} (TSTR)] train only on synthetic records generated from a real training fold and test on the corresponding held-out real fold; this measures substitution utility.
 \item[\rsr{}] append synthetic minority records to the real training fold and test on held-out real data; this measures augmentation, not synthetic substitution.
 \end{description}
@@ -14,7 +14,7 @@ Macro-F1 is the primary reported endpoint because both classes must contribute e
 
 \section{Generators and baselines}
 
-CTGAN is the common deep generator. Standard CTGAN samples a synthetic dataset without post-selection. HealthSyn adds survey-oriented geographic assignment and post-stratified aggregation. SepAware generates an oversized candidate pool and selects a same-size synthetic dataset. Predictive models include CatBoost, XGBoost, logistic regression, random forest, and, in selected augmentation experiments, TabPFN \citep{prokhorenkova2018,chen2016,hollmann2025}.
+CTGAN is the common deep generator. Standard CTGAN samples a synthetic dataset without post-selection, whereas SepAware generates an oversized candidate pool and selects a same-size synthetic dataset. Predictive models include CatBoost, XGBoost, logistic regression, random forest, and, in selected augmentation experiments, TabPFN \citep{prokhorenkova2018,chen2016,hollmann2025}.
 
 \section{SepAware selection}
 
@@ -31,7 +31,7 @@ The fixed-lambda grid uses $\lambda_{\mathrm{sep}}\in\{0,0.25,0.5,1\}$ and $\lam
 
 Fidelity combines numerical-distribution similarity, categorical-proportion similarity, and correlation preservation. Separability is reported using cosine silhouette, a one-nearest-neighbour label-agreement index (SI), and hypothesis margin (HM). These are descriptive geometric measures; higher separation is not automatically clinically desirable.
 
-Repository privacy analyses include exact-overlap and nearest-neighbour checks in SepAware and DisclosureProtection in HealthSyn. They are privacy diagnostics, not formal guarantees. A convincing release claim requires membership- and attribute-inference attacks and, where appropriate, a stated differential-privacy budget.
+Repository privacy analyses include exact-overlap and nearest-neighbour checks in SepAware. They are privacy diagnostics, not formal guarantees. A convincing release claim requires membership- and attribute-inference attacks and, where appropriate, a stated differential-privacy budget.
 
 \section{Replicated $2^2$ factorial experiment}
 
@@ -50,5 +50,4 @@ DACPF generates minority-class CTGAN candidates and ranks their consistency with
 
 \section{Reproducibility and result authority}
 
-For duplicated studies, executed protocol-audited notebooks and exported CSV tables take precedence over slide notes and earlier drafts. The latest factorial values are the 40 observations exported to \texttt{factorial\_observations.csv}. The completed DACPF authority is \texttt{covid\_dacpf\_raw\_results.csv} plus its summary CSV. Generated manuscript figures are reproducible through \texttt{generate\_figures.py}.
-
+For duplicated studies, executed five-fold notebooks and exported CSV tables take precedence over slide notes, single-split ablations, and earlier drafts. The fixed-lambda authority is the newly executed combined five-fold notebook and its fold-level CSVs. The factorial values are the 40 observations exported to \path{results/actual_2k_r_macro_f1_raw_and_log.csv}. The completed DACPF authority is its five-fold raw-results CSV plus its summary CSV. Generated manuscript figures are reproducible through \texttt{generate\_figures.py}.

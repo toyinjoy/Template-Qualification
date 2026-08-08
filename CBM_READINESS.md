@@ -16,7 +16,6 @@ A transparent post-generation selection framework showing that class-boundary pr
 - Raw/log blocked ANOVA, variation allocation, confidence intervals, and residual diagnostics.
 - Fidelity, correlation, SI, HM, and lambda-grid ablations.
 - A completed COVID causal-anchor augmentation experiment as supporting evidence.
-- Earlier HealthSyn evidence for multidimensional fidelity/utility/privacy evaluation.
 
 ## Experiments required before submission
 

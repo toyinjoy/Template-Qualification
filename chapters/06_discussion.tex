@@ -3,15 +3,15 @@
 
 \section{Fidelity and utility are coupled but not interchangeable}
 
-HealthSyn demonstrates that a generator can preserve broad survey structure and support several real-test prediction tasks. SepAware reveals why that result cannot be generalised into a single quality claim. Across the lambda grid, composite fidelity changes only modestly while SI and HM change substantially. In the factorial study, Vigitel gains approximately 0.12 Macro-F1 when separability is activated, although anchor pressure contributes essentially nothing. The strongest empirically supported contribution is therefore not a universally optimal generator; it is evidence that a transparent post-generation objective can reveal and control a utility dimension that standard fidelity scores obscure.
+Across the SepAware lambda grid, composite fidelity changes only modestly while SI and HM change substantially. In the rerun factorial study, Vigitel gains approximately 0.10 Macro-F1 when separability is activated, although anchor pressure contributes essentially nothing. The strongest empirically supported contribution is therefore not a universally optimal generator; it is evidence that a transparent post-generation objective can reveal and control a utility dimension that standard fidelity scores obscure.
 
-The COVID results constrain that claim. Separability and anchor coefficients are small relative to fold variability and are not significant. The highest exploratory selection score also coincides with severe age-pattern distortion. This suggests that minority mortality cases are heterogeneous and that a scalar margin can select easy but unrepresentative prototypes. In clinical data, stronger separation may mean clearer signal, but it may also mean removal of difficult patients, comorbidity interactions, or label ambiguity.
+The COVID results constrain that claim. The corrected fixed-lambda experiment suggests a possible average improvement, but its five-fold interval is wide; in the predeclared factorial analysis, separability and anchor coefficients are small relative to fold variability and are not significant. This suggests that minority mortality cases are heterogeneous and that a scalar margin can select easy but unrepresentative prototypes. In clinical data, stronger separation may mean clearer signal, but it may also mean removal of difficult patients, comorbidity interactions, or label ambiguity.
 
 \section{Minority-class preservation}
 
 Preserving the target prevalence is necessary but insufficient. A synthetic dataset can reproduce 83 deaths while collapsing distinct death phenotypes into one mode. SI and HM detect geometric cohesion but cannot determine whether clinically important subgroups survive. Future evaluation must therefore report class-conditional marginal and dependence metrics, minority recall and precision, AUPRC, subgroup coverage, and diversity within the positive class.
 
-The DACPF results support this interpretation. Age filtering improves all three classifiers relative to standard CTGAN, but adding all disease anchors does not. Anchors may be redundant, misdirected, or too aggressively weighted. Domain knowledge should constrain implausibility without forcing every patient to resemble a class centroid.
+The rerun DACPF results support this interpretation. Disease filtering improves both available classifiers relative to standard CTGAN, whereas age-only and combined filtering do not. Anchors may be redundant, misdirected, or too aggressively weighted. Domain knowledge should constrain implausibility without forcing every patient to resemble a class centroid.
 
 \section{Causal structure: promise and current limits}
 
@@ -19,7 +19,7 @@ The current experiments do not identify causal effects. Anchor--target associati
 
 \section{Privacy and access}
 
-HealthSyn's DisclosureProtection results show meaningful but incomplete protection. Nearest-neighbour distances and lack of exact duplication are useful sanity checks, not evidence of anonymity. Moreover, SepAware explicitly selects candidates near the real manifold, which may increase utility and potentially increase disclosure risk. The thesis must therefore treat privacy as an optimisation axis rather than a side effect. Membership and attribute inference, nearest-record distributions stratified by rarity, and formal DP variants are essential before a release claim.
+Nearest-neighbour distances and lack of exact duplication are useful sanity checks, not evidence of anonymity. Moreover, SepAware explicitly selects candidates near the real manifold, which may increase utility and potentially increase disclosure risk. The thesis must therefore treat privacy as an optimisation axis rather than a side effect. Membership and attribute inference, nearest-record distributions stratified by rarity, and formal DP variants are essential before a release claim.
 
 \section{Statistical limitations}
 
@@ -39,5 +39,4 @@ The factorial endpoint averages CatBoost and XGBoost within fold. This reduces t
 
 \section{Current answer to the research questions}
 
-Completed evidence answers RQ1 and RQ2 partially: broad fidelity can coexist with good TSTR utility, but minority and subgroup fidelity remain under-evaluated. RQ3 is answered conditionally: separability-aware selection is strongly effective for Vigitel but not demonstrated for COVID. RQ4 remains preliminary because DACPF tests plausibility filtering, not causal generation. RQ5 defines the remaining PhD programme.
-
+Completed evidence answers RQ1 and RQ2 partially: global fidelity and TSTR utility do not move together reliably, while minority and subgroup fidelity remain under-evaluated. RQ3 is answered conditionally: separability-aware selection is strongly effective for Vigitel but not demonstrated for COVID. RQ4 remains preliminary because DACPF tests plausibility filtering, not causal generation. RQ5 defines the remaining PhD programme.

@@ -50,15 +50,13 @@ for ax, (dataset, g) in zip(axes, var.groupby("dataset", sort=False)):
     ax.set_ylim(0, max(g.percent_experimental_variation) * 1.14)
 save(fig, "factorial_variation.pdf")
 
-# Executed fixed-lambda grid tables.
-grid = pd.read_csv(ROOT / "lambda_advisor_tables/combined_advisor_lambda_final_scores.csv")
-grid = grid[pd.to_numeric(grid.selection_score, errors="coerce").notna()].copy()
+# Corrected five-fold fixed-lambda grid table.
+grid = pd.read_csv(ROOT / "sepaware_fixed_lambda_5fold_cv_outputs/tables/fixed_lambda_5fold_grid_score_summary.csv")
+grid = grid[pd.to_numeric(grid.ablation_selection_score, errors="coerce").notna()].copy()
 fig, axes = plt.subplots(1, 2, figsize=(9.5, 4))
-for ax, (dataset, g) in zip(axes, grid.groupby("source_dataset", sort=False)):
+for ax, (dataset, g) in zip(axes, grid.groupby("dataset_group", sort=False)):
     sc = ax.scatter(g.quality_score, g.SI_k1, c=g.lambda_sep, s=45 + 55*g.lambda_anchor,
                     cmap="viridis", edgecolor="black", linewidth=.3)
-    best = g.loc[g.selection_score.idxmax()]
-    ax.annotate("selected", (best.quality_score, best.SI_k1), xytext=(6, 8), textcoords="offset points")
     ax.set_title(dataset)
     ax.set_xlabel("Composite fidelity score")
     ax.set_ylabel("1-NN separability index")
@@ -66,6 +64,31 @@ fig.colorbar(sc, ax=axes, label=r"$\lambda_{sep}$", fraction=.035, pad=.03)
 fig.subplots_adjust(wspace=.3, right=.9)
 fig.savefig(OUT / "lambda_fidelity_separability.pdf", dpi=300, bbox_inches="tight")
 plt.close(fig)
+
+# Corrected five-fold TSTR comparison.
+utility = pd.read_csv(
+    ROOT / "sepaware_fixed_lambda_5fold_cv_outputs/tables/fixed_lambda_5fold_transfer_macro_f1_summary.csv"
+)
+keep = {
+    "Real": "Real",
+    "Standard_CTGAN": "Standard CTGAN",
+    "SepAware_VariedGrid_Best": "SepAware varied grid",
+    "Fixed_Balanced_high_sep1.0_anchor0.5": "Fixed balanced (1.0, 0.5)",
+}
+utility = utility[utility.dataset.isin(keep)].copy()
+utility["method"] = utility.dataset.map(keep)
+method_order = list(keep.values())
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.8), sharey=True)
+for ax, (dataset, g) in zip(axes, utility.groupby("dataset_group", sort=False)):
+    g = g.set_index("method").reindex(method_order).reset_index()
+    x = np.arange(len(g))
+    ax.bar(x, g.Macro_F1_mean, yerr=g.Macro_F1_ci95, capsize=3,
+           color=["#777777", "#3b82c4", "#43a047", "#8e5bb7"])
+    ax.set_xticks(x, g.method, rotation=22, ha="right")
+    ax.set_title(dataset.upper())
+    ax.set_ylabel("Five-fold TSTR Macro-F1")
+    ax.set_ylim(.38, .68)
+save(fig, "fixed_lambda_fivefold_utility.pdf")
 
 # Executed COVID DACPF results; average the three classifiers for a compact view.
 dacpf = pd.read_csv(ROOT / "covid_dacpf_summary.csv")
