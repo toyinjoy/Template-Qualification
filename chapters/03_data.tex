@@ -3,9 +3,7 @@
 
 \section{Vigitel health survey}
 
-Vigitel is Brazil's telephone-based surveillance system for risk and protective factors for chronic non-communicable diseases \citep{bernal2017}. Two repository experiments use related but distinct Vigitel extracts and must not be conflated.
-
-The HealthSyn study uses 21,764 Belo Horizonte records from 2006--2018 with 28 attributes, partitioned into 2006--2009, 2010--2013, and 2014--2018 cohorts. Its goals include geographic assignment and small-area prevalence estimation. The SepAware obesity experiments use a reproducible stratified sample of 5,000 rows from a larger 2006--2023 extract. The executed fixed-lambda notes report 4,149 non-obese and 851 obese records. The latest factorial notebook retains 15 predictors: age, sex, smoking, former smoking, inactivity, leisure physical activity, diabetes, hypertension, dyslipidaemia, dietary indicators, fruit/vegetable regularity, and schooling.
+Vigitel is Brazil's telephone-based surveillance system for risk and protective factors for chronic non-communicable diseases \citep{bernal2017}. The SepAware obesity experiments use a reproducible stratified sample of 5,000 rows from a 2006--2023 extract. The sample contains 4,149 non-obese and 851 obese records. The factorial experiment retains 15 predictors: age, sex, smoking, former smoking, inactivity, leisure physical activity, diabetes, hypertension, dyslipidaemia, dietary indicators, fruit/vegetable regularity, and schooling.
 
 \section{COVID-19 hospital mortality}
 
@@ -21,7 +19,6 @@ The small sample and heterogeneous death class are scientifically important. A s
 \toprule
 Study dataset & $n$ & Positive & Negative & Primary use\\
 \midrule
-Vigitel HealthSyn & 21,764 & task-dependent & task-dependent & Survey fidelity, coverage, utility, privacy\\
 Vigitel obesity sample & 5,000 & 851 & 4,149 & SepAware selection and factorial TSTR\\
 COVID-19 mortality & 334 & 83 & 251 & SepAware and causal-anchor filtering\\
 \bottomrule
@@ -30,7 +27,6 @@ COVID-19 mortality & 334 & 83 & 251 & SepAware and causal-anchor filtering\\
 
 \section{Preprocessing and leakage control}
 
-Binary variables are normalised to $\{0,1\}$; 1/2-coded survey fields are mapped deterministically. Numerical missing values are median-imputed and binary fields use the modal category. Continuous variables are scaled using statistics fitted on the real training partition. In cross-validation experiments, CTGAN fitting, candidate scoring, imputation, scaling, and classifier training occur inside the training fold. Held-out real folds are used only for evaluation.
+Binary variables are normalised to $\{0,1\}$; 1/2-coded survey fields are mapped deterministically. Within each of five stratified folds, numerical missing values are median-imputed, binary fields use the modal category, and continuous variables are scaled using statistics fitted only on that fold's real training subset. CTGAN fitting, candidate scoring, selection, and classifier training also occur inside the fold. The corresponding real validation fold is used only for evaluation.
 
-The latest factorial design uses five stratified folds. Within each fold, one CTGAN generates a candidate pool five times the real training size; the same pool is scored under the four factorial selection regimes. This pairing reduces irrelevant generator variation between conditions, but overlapping training folds mean that the five fold scores are not independent laboratory replications. Chapter~\ref{chap:methodology} therefore reports blocked analysis and explicitly audits the independence limitation.
-
+Every completed predictive experiment reported in this manuscript uses five stratified folds. Within each factorial fold, one CTGAN generates a candidate pool five times the real training size; the same pool is scored under the four factorial selection regimes. This pairing reduces irrelevant generator variation between conditions, but overlapping training folds mean that the five fold scores are not independent laboratory replications. Chapter~\ref{chap:methodology} therefore reports blocked analysis and explicitly audits the independence limitation.

@@ -9,14 +9,14 @@ This qualification therefore studies synthetic data as a \emph{purpose-dependent
 For imbalanced tabular health data, useful synthesis requires explicit control and evaluation of class-conditional and domain-relevant structure; global distributional similarity alone is insufficient.
 \end{quote}
 
-Two completed lines of work support this thesis. \healthsyn{} studies survey synthesis as a system involving fidelity, population coverage, small-area prevalence estimation, utility, and disclosure protection. \sepa{} begins with a standard CTGAN candidate pool and selects a full standalone synthetic dataset using realism, label separability, and domain-anchor scores. The most recent experiment converts the latter into a replicated $2^2$ factorial study, separating the main effects of separability pressure and anchor pressure from their interaction and residual error.
+The completed work centres on \sepa{}. A standard CTGAN produces an oversized candidate pool, from which a full standalone synthetic dataset is selected using realism, label separability, and domain-anchor scores. A fixed-lambda study evaluates this procedure under five-fold cross-validation, and the most recent experiment converts it into a replicated $2^2$ factorial study that separates the main effects of separability pressure and anchor pressure from their interaction and residual error. A related COVID augmentation experiment evaluates domain-anchored causal plausibility filtering (DACPF), also under five-fold cross-validation.
 
 \section{Research questions}
 
 The completed work and proposed PhD programme are organised around five questions.
 
 \begin{enumerate}[label=\textbf{RQ\arabic*:},leftmargin=*]
-\item How well do current generators preserve marginal, pairwise, class-conditional, and survey-coverage structure?
+\item How well do current generators preserve marginal, pairwise, and class-conditional structure?
 \item When does synthetic training data transfer to held-out real patients, particularly for minority outcomes?
 \item Does explicit separability-aware selection improve TSTR utility without unacceptable loss of fidelity or clinical relationships?
 \item Can causal knowledge or learned DAG constraints distinguish plausible class separation from artificial shortcut amplification?
@@ -25,13 +25,12 @@ The completed work and proposed PhD programme are organised around five question
 
 \section{Current contributions}
 
-The evidence available at qualification time supports four contributions. First, it provides a multidimensional HealthSyn evaluation on a Brazilian health survey rather than relying on one fidelity score. Second, it introduces SepAware, a transparent post-generation selection rule that does not modify CTGAN internals. Third, it provides an executed replicated factorial analysis that quantifies variation due to separability, anchor preservation, interaction, fold, and residual error. Fourth, it supplies negative evidence: anchor weighting is not universally useful, COVID-19 results are unstable, and residual diagnostics do not justify treating overlapping cross-validation folds as independent experimental replications.
+The evidence available at qualification time supports three contributions. First, it introduces SepAware, a transparent post-generation selection rule that does not modify CTGAN internals. Second, it provides an executed replicated factorial analysis that quantifies variation due to separability, anchor preservation, interaction, fold, and residual error. Third, it supplies negative evidence: anchor weighting is not universally useful, COVID-19 results are unstable, and residual diagnostics do not justify treating overlapping cross-validation folds as independent experimental replications.
 
 \section{Scope and evidence policy}
 
-All numerical claims in Chapters~\ref{chap:completed} and \ref{chap:discussion} come from executed notebooks, exported tables, or figures present in the repository. Protocol-only or failed notebooks are identified in Appendix~\ref{app:audit} and are not presented as completed evidence. Results from different protocols are not pooled. In particular, standalone synthetic substitution (TSTR), synthetic augmentation (real plus synthetic), and internal synthetic train--test evaluation answer different questions and are labelled separately.
+All numerical claims in Chapters~\ref{chap:completed} and \ref{chap:discussion} come from executed five-fold notebooks and their exported tables. Protocol-only, superseded single-split, or failed notebooks are identified in Appendix~\ref{app:audit} and are not presented as completed evidence. Results from different regimes are not pooled. In particular, standalone synthetic substitution (TSTR), real-plus-synthetic augmentation, and internal synthetic cross-validation answer different questions and are labelled separately.
 
 \section{Document organisation}
 
 Chapter~\ref{chap:literature} reviews methods and gaps. Chapter~\ref{chap:data} describes the data and preprocessing. Chapter~\ref{chap:methodology} defines the generators, selection methods, evaluation regimes, and statistical analysis. Chapter~\ref{chap:completed} reports completed experiments. Chapter~\ref{chap:discussion} synthesises implications and limitations. Chapter~\ref{chap:future} proposes four connected studies and identifies a focused Computers in Biology and Medicine paper. Chapter~\ref{chap:conclusion} concludes.
-
