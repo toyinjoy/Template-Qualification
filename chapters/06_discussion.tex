@@ -1,0 +1,43 @@
+\chapter{Discussion}
+\label{chap:discussion}
+
+\section{Fidelity and utility are coupled but not interchangeable}
+
+HealthSyn demonstrates that a generator can preserve broad survey structure and support several real-test prediction tasks. SepAware reveals why that result cannot be generalised into a single quality claim. Across the lambda grid, composite fidelity changes only modestly while SI and HM change substantially. In the factorial study, Vigitel gains approximately 0.12 Macro-F1 when separability is activated, although anchor pressure contributes essentially nothing. The strongest empirically supported contribution is therefore not a universally optimal generator; it is evidence that a transparent post-generation objective can reveal and control a utility dimension that standard fidelity scores obscure.
+
+The COVID results constrain that claim. Separability and anchor coefficients are small relative to fold variability and are not significant. The highest exploratory selection score also coincides with severe age-pattern distortion. This suggests that minority mortality cases are heterogeneous and that a scalar margin can select easy but unrepresentative prototypes. In clinical data, stronger separation may mean clearer signal, but it may also mean removal of difficult patients, comorbidity interactions, or label ambiguity.
+
+\section{Minority-class preservation}
+
+Preserving the target prevalence is necessary but insufficient. A synthetic dataset can reproduce 83 deaths while collapsing distinct death phenotypes into one mode. SI and HM detect geometric cohesion but cannot determine whether clinically important subgroups survive. Future evaluation must therefore report class-conditional marginal and dependence metrics, minority recall and precision, AUPRC, subgroup coverage, and diversity within the positive class.
+
+The DACPF results support this interpretation. Age filtering improves all three classifiers relative to standard CTGAN, but adding all disease anchors does not. Anchors may be redundant, misdirected, or too aggressively weighted. Domain knowledge should constrain implausibility without forcing every patient to resemble a class centroid.
+
+\section{Causal structure: promise and current limits}
+
+The current experiments do not identify causal effects. Anchor--target associations can arise from confounding, selection, measurement, or coding practice. A discovered DAG from 334 COVID records would also be unstable without strong priors and bootstrap analysis. The defensible contribution is narrower: causal hypotheses can define testable structural constraints and diagnostics. A future causally constrained generator must evaluate intervention and conditional-independence consistency, document its graph assumptions, and compare against an association-matched control.
+
+\section{Privacy and access}
+
+HealthSyn's DisclosureProtection results show meaningful but incomplete protection. Nearest-neighbour distances and lack of exact duplication are useful sanity checks, not evidence of anonymity. Moreover, SepAware explicitly selects candidates near the real manifold, which may increase utility and potentially increase disclosure risk. The thesis must therefore treat privacy as an optimisation axis rather than a side effect. Membership and attribute inference, nearest-record distributions stratified by rarity, and formal DP variants are essential before a release claim.
+
+\section{Statistical limitations}
+
+Five-fold CV provides five performance estimates, but folds are dependent because their training sets overlap. Within-fold factorial conditions also share a generator and candidate pool. Blocking by fold is appropriate for paired contrasts, but standard ANOVA $p$-values remain approximate. Repeated nested CV across independent random partitions or independent generator seeds is required for confirmatory inference. Vigitel's Breusch--Pagan result further supports robust or bootstrap intervals.
+
+The factorial endpoint averages CatBoost and XGBoost within fold. This reduces table complexity but masks classifier interaction. A confirmatory model should include classifier as a repeated factor or report predeclared classifier-specific contrasts. Multiple comparisons across metrics and lambda configurations also require control or an explicit exploratory label.
+
+\section{Threats to validity}
+
+\paragraph{Internal validity.} Hyperparameter selection may use outcomes that are later reported, and several notebooks evolved across protocol revisions. The audit resolves authority but cannot retroactively create preregistration. Failed notebooks and incomplete TabPFN runs are excluded.
+
+\paragraph{Construct validity.} Composite quality, SI, HM, and anchor scores are engineering proxies. They do not directly measure clinical realism, causal validity, or patient benefit.
+
+\paragraph{External validity.} The strongest factorial effect is observed in one Vigitel sample; COVID contains only 334 records. Cross-site and temporal validation are absent from SepAware.
+
+\paragraph{Privacy validity.} Empirical diagnostics do not constitute a formal privacy guarantee. Release decisions require a threat model and attack-based or DP evaluation.
+
+\section{Current answer to the research questions}
+
+Completed evidence answers RQ1 and RQ2 partially: broad fidelity can coexist with good TSTR utility, but minority and subgroup fidelity remain under-evaluated. RQ3 is answered conditionally: separability-aware selection is strongly effective for Vigitel but not demonstrated for COVID. RQ4 remains preliminary because DACPF tests plausibility filtering, not causal generation. RQ5 defines the remaining PhD programme.
+

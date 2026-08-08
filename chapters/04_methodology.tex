@@ -1,0 +1,54 @@
+\chapter{Experimental Methodology}
+\label{chap:methodology}
+
+\section{Evaluation regimes}
+
+Three regimes occur in the repository and are kept distinct:
+\begin{description}[leftmargin=3.4cm,style=nextline]
+\item[\ra{} (TRTR)] train and test on disjoint real partitions; this is the predictive reference.
+\item[\sr{} (TSTR)] train only on synthetic records generated from a real training fold and test on the corresponding held-out real fold; this measures substitution utility.
+\item[\rsr{}] append synthetic minority records to the real training fold and test on held-out real data; this measures augmentation, not synthetic substitution.
+\end{description}
+
+Macro-F1 is the primary reported endpoint because both classes must contribute equally. Accuracy, class-wise precision/recall, AUROC, and AUPRC are retained when actually exported. Several earlier notebooks did not export AUPRC or complete class-wise metrics; these are listed as required analyses rather than reconstructed.
+
+\section{Generators and baselines}
+
+CTGAN is the common deep generator. Standard CTGAN samples a synthetic dataset without post-selection. HealthSyn adds survey-oriented geographic assignment and post-stratified aggregation. SepAware generates an oversized candidate pool and selects a same-size synthetic dataset. Predictive models include CatBoost, XGBoost, logistic regression, random forest, and, in selected augmentation experiments, TabPFN \citep{prokhorenkova2018,chen2016,hollmann2025}.
+
+\section{SepAware selection}
+
+For real training data $\mathcal D_R$ and candidate pool $\mathcal C$, each candidate $(\tilde x,\tilde y)$ receives
+\begin{equation}
+S(\tilde x,\tilde y)=R(\tilde x)+\lambda_{\mathrm{sep}}\,Sep(\tilde x,\tilde y)+\lambda_{\mathrm{anchor}}\,A(\tilde x,\tilde y).
+\label{eq:sepaware}
+\end{equation}
+$R$ is one minus a robustly normalised nearest-real distance. $Sep$ averages a nearest-hit/nearest-miss margin and the assigned-label probability from a real-trained random forest. $A$ averages compatibility with predeclared class-conditional anchor patterns. Candidates are ranked within target class and selected to reproduce real training-fold class counts. Thus, improved TSTR performance cannot be attributed simply to a changed class ratio.
+
+The fixed-lambda grid uses $\lambda_{\mathrm{sep}}\in\{0,0.25,0.5,1\}$ and $\lambda_{\mathrm{anchor}}\in\{0,0.25,0.5\}$. Grid-search results are exploratory because choosing the best configuration on the same outcomes used for reporting can be optimistic. The later factorial experiment predeclares low/high settings: $\lambda_{\mathrm{sep}}\in\{0,1\}$ and $\lambda_{\mathrm{anchor}}\in\{0,0.5\}$.
+
+\section{Fidelity, separability, and privacy proxies}
+
+Fidelity combines numerical-distribution similarity, categorical-proportion similarity, and correlation preservation. Separability is reported using cosine silhouette, a one-nearest-neighbour label-agreement index (SI), and hypothesis margin (HM). These are descriptive geometric measures; higher separation is not automatically clinically desirable.
+
+Repository privacy analyses include exact-overlap and nearest-neighbour checks in SepAware and DisclosureProtection in HealthSyn. They are privacy diagnostics, not formal guarantees. A convincing release claim requires membership- and attribute-inference attacks and, where appropriate, a stated differential-privacy budget.
+
+\section{Replicated $2^2$ factorial experiment}
+
+Let $A\in\{-1,+1\}$ encode separability pressure and $B\in\{-1,+1\}$ anchor pressure. The fold-level response is the classifier-averaged TSTR Macro-F1:
+\begin{equation}
+y_{ijk}=\mu+q_A A_i+q_B B_j+q_{AB}A_iB_j+\gamma_k+\varepsilon_{ijk},
+\label{eq:blocked}
+\end{equation}
+where $\gamma_k$ is a fixed fold block. The high-minus-low factorial effects are $2q_A$, $2q_B$, and $2q_{AB}$. Type-II ANOVA partitions sums of squares among factors, interaction, fold, and residual error. The primary variation percentages exclude the fold block from the denominator so that factor contributions are compared with experimental error. A slide-style unblocked $2^2r$ calculation is retained in the audit outputs, but Equation~\ref{eq:blocked} is more defensible for paired CV conditions.
+
+Raw and log responses are analysed. Residual normality is assessed using Q--Q plots, Shapiro--Wilk and Jarque--Bera tests. Constant variance is assessed with median-centred Levene (Brown--Forsythe), Fligner--Killeen, and Breusch--Pagan tests. Durbin--Watson and lag-one Ljung--Box tests diagnose ordering-related serial patterns, but cannot establish independence. Different five-fold training sets overlap by 75\%, and conditions within a fold are paired; inference is therefore exploratory.
+
+\section{Domain-anchored causal plausibility filtering}
+
+DACPF generates minority-class CTGAN candidates and ranks their consistency with real minority distributions for domain anchors. The completed COVID experiment compares no augmentation, standard CTGAN augmentation, age filtering, disease-anchor filtering, and combined filtering. This is not causal discovery and does not estimate interventions. ``Causal'' refers to the origin of the anchor hypotheses; the empirical operation is a plausibility filter.
+
+\section{Reproducibility and result authority}
+
+For duplicated studies, executed protocol-audited notebooks and exported CSV tables take precedence over slide notes and earlier drafts. The latest factorial values are the 40 observations exported to \texttt{factorial\_observations.csv}. The completed DACPF authority is \texttt{covid\_dacpf\_raw\_results.csv} plus its summary CSV. Generated manuscript figures are reproducible through \texttt{generate\_figures.py}.
+

@@ -1,0 +1,189 @@
+\chapter{Completed Experiments and Results}
+\label{chap:completed}
+
+\section{HealthSyn: survey fidelity, coverage, utility, and privacy}
+
+The earlier HealthSyn study evaluated three Vigitel periods. Figure~\ref{fig:healthsyn-quality} reports marginal similarity, generally near 0.90 and above 0.88 overall, while Figure~\ref{fig:healthsyn-corr} shows preservation of pairwise correlations. These plots are retained from the executed HealthSyn project; they are not recomputed from the later obesity sample.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\textwidth]{healthsyn_marginal_similarity.pdf}
+\caption{HealthSyn marginal similarity across Vigitel periods and attributes. Source: executed HealthSyn outputs.}
+\label{fig:healthsyn-quality}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\textwidth]{healthsyn_correlation.pdf}
+\caption{Real--synthetic pairwise association comparison in HealthSyn.}
+\label{fig:healthsyn-corr}
+\end{figure}
+
+Synthetic geographic assignment increased representation in vulnerable small areas (Figure~\ref{fig:coverage}) and reduced the reported standard error of smoking-prevalence estimates by as much as 73\% in the most vulnerable clusters (Figure~\ref{fig:se}). This is a precision result, not proof that synthetic augmentation removes survey-selection bias; no external census-labelled ground truth was available for all health outcomes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.78\textwidth]{healthsyn_population_coverage.pdf}
+\caption{HealthSyn real and synthetic coverage across vulnerability clusters and periods.}
+\label{fig:coverage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.78\textwidth]{healthsyn_standard_error.pdf}
+\caption{Reported reduction in standard error after synthetic augmentation in vulnerable clusters.}
+\label{fig:se}
+\end{figure}
+
+Across four behavioural classification tasks and three classifiers, the HealthSyn draft reports real-trained and synthetic-trained Macro-F1 differences below 2\% on average (Figure~\ref{fig:healthsyn-utility}). DisclosureProtection scores range approximately from 0.65 to 0.83 (Figure~\ref{fig:healthsyn-privacy}); protection is lower for health-condition inference than for demographic or lifestyle scenarios. These results support useful substitution but not risk-free release.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\textwidth]{healthsyn_utility.pdf}
+\caption{HealthSyn TSTR utility compared with real-data training. Error bars are the originally reported 95\% intervals.}
+\label{fig:healthsyn-utility}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.9\textwidth]{healthsyn_privacy.pdf}
+\caption{HealthSyn DisclosureProtection results for three attribute-inference scenarios.}
+\label{fig:healthsyn-privacy}
+\end{figure}
+
+\FloatBarrier
+\section{Exploratory SepAware lambda studies}
+
+The fixed-lambda studies establish that selection pressure changes the selected population. Table~\ref{tab:lambda} reports the top executed grid configurations. COVID exhibits the clearest warning: the highest selection score uses maximum separability and no anchor weight, but its age-pattern preservation score is zero and its age standardised mean difference is 1.32. Thus, high geometric separation can coincide with clinically implausible age distortion. Vigitel's top configurations also use maximum separability, with little difference in global quality.
+
+\begin{table}[htbp]
+\centering
+\caption{Top executed SepAware grid configurations. ``Quality'' is the repository composite score.}
+\label{tab:lambda}
+\begin{tabular}{llrrrr}
+\toprule
+Dataset & $(\lambda_{sep},\lambda_{anchor})$ & Quality & SI & HM & Selection\\
+\midrule
+COVID & $(1.0,0.0)$ & 0.961 & 0.823 & 1.300 & 2.604\\
+COVID & $(1.0,0.5)$ & 0.964 & 0.808 & 1.232 & 2.522\\
+COVID & $(1.0,0.25)$ & 0.963 & 0.811 & 1.223 & 2.516\\
+Vigitel & $(1.0,0.0)$ & 0.967 & 0.788 & 0.615 & 1.886\\
+Vigitel & $(1.0,0.5)$ & 0.968 & 0.787 & 0.607 & 1.879\\
+Vigitel & $(1.0,0.25)$ & 0.967 & 0.784 & 0.604 & 1.872\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:lambda-tradeoff} shows the empirical fidelity--separability surface. Marker size denotes anchor pressure. Quality changes little while separability varies substantially, demonstrating why a global fidelity score alone cannot select a task-appropriate dataset.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\textwidth]{lambda_fidelity_separability.pdf}
+\caption{Fidelity--separability trade-off across executed lambda settings. Colour represents separability weight; larger markers represent stronger anchor weight.}
+\label{fig:lambda-tradeoff}
+\end{figure}
+
+\section{Latest replicated factorial experiment}
+
+Figure~\ref{fig:foldprofiles} displays all 40 responses from the most recently completed experiment. COVID fold profiles cross and show substantial baseline variation. Vigitel exhibits a stable step when separability is enabled.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\textwidth]{factorial_fold_profiles.pdf}
+\caption{Fold-level TSTR Macro-F1 in the replicated $2^2$ SepAware experiment. Black lines show condition means.}
+\label{fig:foldprofiles}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Mean TSTR Macro-F1 by predeclared factorial condition. Values are means of the five exported fold responses.}
+\label{tab:conditionmeans}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Realism only & Anchor only & Separability only & Both\\
+\midrule
+COVID & 0.504 & 0.544 & 0.485 & 0.506\\
+Vigitel & 0.457 & 0.458 & 0.580 & 0.572\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The blocked raw-scale ANOVA in Table~\ref{tab:anova} is the primary inferential analysis. For COVID, none of the treatment effects is significant and residual error accounts for 66.72\% of experimental variation after separating the fold block. For Vigitel, separability accounts for 98.38\% and is highly significant; anchor and interaction are negligible. The log analysis yields the same scientific conclusion.
+
+\begin{table}[htbp]
+\centering
+\caption{Blocked factorial ANOVA: percentage of experimental variation and $p$-values on raw Macro-F1. Percentages exclude fold SS from the denominator.}
+\label{tab:anova}
+\begin{tabular}{llrr}
+\toprule
+Dataset & Source & Variation (\%) & $p$\\
+\midrule
+\multirow{4}{*}{COVID} & Separability & 14.85 & 0.1281\\
+& Anchor & 16.99 & 0.1060\\
+& Interaction & 1.44 & 0.6195\\
+& Error & 66.72 & \NA\\
+\midrule
+\multirow{4}{*}{Vigitel} & Separability & 98.38 & $<10^{-11}$\\
+& Anchor & 0.07 & 0.4685\\
+& Interaction & 0.14 & 0.3004\\
+& Error & 1.42 & \NA\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\textwidth]{factorial_variation.pdf}
+\caption{Variation allocation for the blocked raw-scale factorial models.}
+\label{fig:variation}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Residual assumption diagnostics for the blocked factorial models.}
+\label{tab:assumptions}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrp{2.5cm}}
+\toprule
+Dataset & Scale & Shapiro & B--F & Fligner & B--P & Assessment\\
+\midrule
+COVID & raw & .9644 & .7168 & .8143 & .4993 & no detected violation\\
+COVID & log & .9519 & .8012 & .8946 & .5662 & no detected violation\\
+Vigitel & raw & .9855 & .9036 & .9004 & .0147 & variance flag\\
+Vigitel & log & .9894 & .9247 & .8699 & .0143 & variance flag\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Normality tests do not reject for either dataset. Vigitel's groupwise robust tests do not reject equal variance, but Breusch--Pagan does; the log transform does not resolve the conflict. Most importantly, independence is not established because the CV training sets overlap. Very small Vigitel residual error should therefore be audited rather than celebrated uncritically.
+
+\section{Completed COVID causal-anchor augmentation}
+
+Table~\ref{tab:dacpf} reports the executed five-fold COVID augmentation experiment. Standard CTGAN improves mean Macro-F1 relative to no augmentation for all three classifiers. Age filtering adds 0.0036, 0.0223, and 0.0281 over standard CTGAN for CatBoost, XGBoost, and TabPFN, respectively. Disease and combined filters are classifier-dependent; combined filtering reduces CatBoost and TabPFN while improving XGBoost.
+
+\begin{table}[htbp]
+\centering
+\caption{COVID augmentation Macro-F1 (five-fold means) from the exported DACPF summary.}
+\label{tab:dacpf}
+\begin{tabular}{lrrr}
+\toprule
+Condition & CatBoost & XGBoost & TabPFN\\
+\midrule
+Real only & 0.4740 & 0.4606 & 0.4812\\
+Real + standard CTGAN & 0.5340 & 0.5089 & 0.4955\\
+Real + age-filtered CTGAN & \textbf{0.5375} & 0.5312 & \textbf{0.5236}\\
+Real + disease-filtered CTGAN & 0.5311 & \textbf{0.5394} & 0.4916\\
+Real + combined DACPF & 0.5121 & 0.5380 & 0.4931\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.75\textwidth]{covid_dacpf_summary.pdf}
+\caption{COVID DACPF Macro-F1 averaged across the three classifiers. This compact average does not replace the classifier-specific values in Table~\ref{tab:dacpf}.}
+\label{fig:dacpf}
+\end{figure}
+
+The causal-anchor result is therefore promising but negative in an important sense: more constraints do not monotonically improve utility. It supports studying causal plausibility as a regulariser and diagnostic, not claiming the current filter as a universally superior causal generator.
