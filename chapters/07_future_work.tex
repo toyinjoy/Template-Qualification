@@ -1,0 +1,57 @@
+\chapter{Future PhD Research Programme}
+\label{chap:future}
+
+The remaining work is organised as four connected studies. Each produces evidence required by the next, rather than adding unrelated generators.
+
+\section{Study 1: Confirmatory minority-aware SepAware evaluation}
+
+\textbf{Research question.} Does separability-aware selection improve real-test minority performance across datasets and generators without collapsing minority diversity?
+
+\textbf{Hypothesis.} Moderate class-conditional selection will improve Macro-F1 and AUPRC when the minority distribution is learnable, while unconstrained high pressure will reduce within-class coverage in heterogeneous clinical data.
+
+\textbf{Method.} Predeclare lambda values and endpoints; repeat nested cross-validation across at least ten outer seeds and independent generator seeds. Compare CTGAN, TVAE, a Gaussian-copula baseline, TabDDPM, random oversampling, and SMOTE. Evaluate standalone TSTR and real-plus-synthetic augmentation separately. Extend selection with diversity quotas or cluster coverage so that one minority phenotype cannot dominate.
+
+\textbf{Evaluation.} Report Macro-F1, minority F1/precision/recall, AUROC, AUPRC, calibration, class-conditional fidelity, coverage, discriminator AUC, and seed-level uncertainty. Use paired hierarchical bootstrap or mixed-effects models with dataset, fold, seed, generator, and classifier factors.
+
+\textbf{Contribution.} This study will establish when post-generation selection works and define failure modes rather than presenting a single favourable dataset.
+
+\section{Study 2: Causal-consistency evaluation and graph uncertainty}
+
+\textbf{Research question.} Can synthetic data preserve a credible range of causal structures and conditional independences under graph uncertainty?
+
+\textbf{Hypothesis.} Generators selected only for fidelity or separability will preserve some pairwise associations but violate stable conditional independences and clinically reviewed directional constraints.
+
+\textbf{Method.} Construct a partially directed expert graph for each dataset, documenting forbidden, required, and uncertain edges. Run bootstrap NOTEARS and constraint-based discovery on real training data to quantify edge stability. Define causal-consistency metrics: structural Hamming distance to the admissible graph set, precision/recall of stable adjacencies, conditional-independence discrepancy, and interventional-distribution error on semi-synthetic benchmarks where ground truth is known.
+
+\textbf{Evaluation.} Compare real bootstrap variability with synthetic-to-real graph discrepancy. Include negative controls with permuted labels and association-matched but DAG-violating synthetic data. Clinical experts will review only high-stability conflicts.
+
+\textbf{Contribution.} The output is an evaluation framework that does not overclaim causal discovery from observational health data.
+
+\section{Study 3: Causally constrained diffusion and rare-outcome generation}
+
+\textbf{Research question.} Can graph-informed diffusion improve rare-outcome utility and causal consistency without sacrificing privacy or diversity?
+
+\textbf{Hypothesis.} A latent tabular diffusion model with soft structural penalties and class-conditional guidance will outperform hard row filtering when minority outcomes are heterogeneous.
+
+\textbf{Method.} Build on TabDDPM with (i) conditional generation for the rare outcome, (ii) differentiable penalties for stable graph constraints, (iii) anchor penalties expressed as distributions rather than point proximity, and (iv) diversity regularisation. Compare against CTGAN+SepAware, TVAE, unconstrained diffusion, DACPF, and imbalance baselines.
+
+\textbf{Evaluation.} Use the full Study~1 utility panel, Study~2 causal metrics, minority mode coverage, and ablations for every constraint. Semi-synthetic SCM data will provide known interventions; observational clinical datasets will support plausibility rather than causal-truth claims.
+
+\textbf{Contribution.} This becomes the central methodological contribution: a generator that integrates rare-outcome utility with uncertainty-aware causal constraints.
+
+\section{Study 4: External validation and privacy--utility calibration}
+
+\textbf{Research question.} Do the selected or constrained generators generalise across sites, periods, and privacy requirements?
+
+\textbf{Hypothesis.} Methods tuned on internal fidelity will lose utility under distribution shift; explicit robustness and privacy calibration will identify operating points with lower but defensible performance.
+
+\textbf{Method.} Train on one Vigitel period or hospital source and test on another period/source. Add membership inference, attribute inference, nearest-record rarity analysis, and DP-SGD or locally private baselines over multiple privacy budgets $\varepsilon$. Stratify evaluation by sex, age, vulnerability, and minority-outcome phenotype.
+
+\textbf{Evaluation.} Produce Pareto fronts for fidelity, TSTR/AUPRC, calibration, causal consistency, subgroup disparity, and attack success. A clinically oriented reader study will judge whether synthetic cohort summaries preserve decision-relevant conclusions.
+
+\textbf{Contribution.} This study converts an algorithmic method into evidence for responsible cross-institutional use.
+
+\section{Focused Computers in Biology and Medicine paper}
+
+The most mature paper story is a rigorous, cross-dataset evaluation of transparent separability-aware post-generation selection. Its novelty is not a new GAN architecture, but controlled evidence that class-boundary preservation is an independently tunable property, together with a factorial decomposition and clinically important failure analysis. Before submission, Study~1's multi-seed generator comparison, AUPRC/minority metrics, privacy attacks, and independent validation are essential. The repository note \texttt{CBM\_READINESS.md} records the proposed title, completed support, missing experiments, and likely reviewer concerns.
+
