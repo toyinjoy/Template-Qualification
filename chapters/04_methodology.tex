@@ -1,6 +1,12 @@
 \chapter{Experimental Methodology}
 \label{chap:methodology}
 
+\section{Research design and experimental logic}
+
+The methodology is organised as a sequence of tests of one proposed mechanism, rather than as a catalogue of models. The first stage asks whether changing class frequency through resampling or CTGAN augmentation is sufficient. The second asks whether domain-informed candidate filtering supplies the missing structure. The third diagnoses the class geometry that remains after augmentation. The fourth intervenes directly on that geometry through \sepa{}. Finally, the factorial experiment removes one component at a time to determine whether separability, anchors, or their interaction accounts for the observed utility. This sequence links observation, diagnosis, intervention, and mechanism.
+
+Earlier exploratory notebooks were used to form the separability hypothesis but are not treated as confirmatory estimates. The numerical results reported in Chapter~\ref{chap:completed} come from the leakage-controlled five-fold runs identified in Appendix~\ref{app:audit}.
+
 \section{Evaluation regimes}
 
 All reported predictive estimates use five-fold stratified cross-validation. The complete pipeline is refitted within each training fold, and the untouched real validation fold supplies the score. Three regimes are kept distinct:
@@ -26,6 +32,49 @@ S(\tilde x,\tilde y)=R(\tilde x)+\lambda_{\mathrm{sep}}\,Sep(\tilde x,\tilde y)+
 $R$ is one minus a robustly normalised nearest-real distance. $Sep$ averages a nearest-hit/nearest-miss margin and the assigned-label probability from a real-trained random forest. $A$ averages compatibility with predeclared class-conditional anchor patterns. Candidates are ranked within target class and selected to reproduce real training-fold class counts. Thus, improved TSTR performance cannot be attributed simply to a changed class ratio.
 
 The fixed-lambda grid uses $\lambda_{\mathrm{sep}}\in\{0,0.25,0.5,1\}$ and $\lambda_{\mathrm{anchor}}\in\{0,0.25,0.5\}$. Grid-search results are exploratory because choosing the best configuration on the same outcomes used for reporting can be optimistic. The later factorial experiment predeclares low/high settings: $\lambda_{\mathrm{sep}}\in\{0,1\}$ and $\lambda_{\mathrm{anchor}}\in\{0,0.5\}$.
+
+Figure~\ref{fig:sepaware_pipeline} restores the original diagrammatic account of the method. CTGAN produces candidates; it does not itself optimise the three selection criteria. The selector scores and ranks candidates within class, then returns the requested class counts. Separating these operations makes the intervention auditable and permits component-wise ablation.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm,
+    block/.style={rectangle, rounded corners, draw=black!60, fill=blue!7,
+        minimum width=1.75cm, minimum height=0.78cm, align=center, font=\scriptsize},
+    score/.style={rectangle, rounded corners, draw=black!60, fill=green!8,
+        minimum width=1.70cm, minimum height=0.58cm, align=center, font=\scriptsize},
+    arrow/.style={-{Latex[length=1.8mm]}, thick},
+    group/.style={rectangle, rounded corners, draw=black!35, dashed, inner sep=0.15cm}
+]
+\node[block] (real) {Real training\\data $\mathcal{D}_R$};
+\node[block, right=of real] (ctgan) {Fit\\CTGAN $G$};
+\node[block, right=of ctgan] (pool) {Candidate\\pool $\mathcal{C}$};
+
+\node[score, right=0.75cm of pool] (realism) {Realism $R$};
+\node[score, below=0.18cm of realism] (sep) {Separability $Sep$};
+\node[score, below=0.18cm of sep] (anchor) {Anchor $A$};
+\node[group, fit=(realism)(sep)(anchor), label={[font=\scriptsize]above:candidate scores}] (scores) {};
+
+\node[block, right=0.75cm of sep] (final) {Weighted\\score $S$};
+\node[block, right=of final] (select) {Within-class\\rank and select};
+\node[block, right=of select] (eval) {Train on synthetic;\\test on real fold};
+
+\draw[arrow] (real) -- (ctgan);
+\draw[arrow] (ctgan) -- (pool);
+\draw[arrow] (pool) -- (scores);
+\draw[arrow] (realism) -- (final);
+\draw[arrow] (sep) -- (final);
+\draw[arrow] (anchor) -- (final);
+\draw[arrow] (final) -- (select);
+\draw[arrow] (select) -- (eval);
+\end{tikzpicture}%
+}
+\caption{SepAware post-generation selection pipeline. Every operation is fitted or computed using the real training portion of a cross-validation fold; the held-out real fold is used only for evaluation.}
+\label{fig:sepaware_pipeline}
+\end{figure}
+
+The design guards against one simple alternative explanation: SepAware preserves the real class counts, so its TSTR change cannot be caused by a different class ratio. It does not yet eliminate harder alternatives. Ranking can select unusually easy prototypes, discard boundary cases, or amplify a classifier-specific shortcut. These possibilities determine the confirmatory analyses in Chapter~\ref{chap:future}.
 
 \section{Fidelity, separability, and privacy proxies}
 
