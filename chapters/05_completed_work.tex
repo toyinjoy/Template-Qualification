@@ -1,9 +1,41 @@
-\chapter{Completed Experiments and Results}
+\chapter{Empirical Development of Separability-Aware Synthesis}
 \label{chap:completed}
 
-\section{Exploratory SepAware lambda studies}
+\section{From class rebalancing to a separability hypothesis}
 
-The corrected fixed-lambda experiment fits the entire pipeline independently in five stratified folds. Table~\ref{tab:fixedutility} reports classifier-averaged fold means and 95\% $t$ intervals. On COVID, the best predeclared balanced setting reaches 0.5492 Macro-F1, but its interval is wide. On Vigitel, both the varied-grid and fixed high-separability settings reach approximately 0.58 and outperform ordinary CTGAN in all ten matched fold--classifier comparisons. The grid-selected result remains exploratory because the configuration is chosen using the same fold's synthetic quality and separability criteria.
+The research began from the conventional explanation for poor rare-outcome prediction: the minority class supplies too few examples. Repository experiments consequently examined ordinary rebalancing, CTGAN minority augmentation, and increasingly targeted candidate filters. Their common result was not that augmentation never helped, but that additional minority records did not produce a sufficiently large and consistent gain to explain the problem by class frequency alone. Some early notebooks were single-split or diagnostic studies and are therefore retained as hypothesis-generating evidence rather than reported as confirmatory estimates.
+
+The leakage-controlled DACPF rerun provides the strongest five-fold evidence from this stage (Table~\ref{tab:dacpf}). Standard CTGAN augmentation improves mean Macro-F1 relative to real-only training for both locally available classifiers. Adding an age filter or a combined age-and-disease filter does not improve on standard CTGAN. Disease-anchor filtering performs best, adding 0.0508 over standard CTGAN for CatBoost but only 0.0084 for XGBoost. Thus domain targeting can help, but the effect depends on the anchor and classifier; adding more constraints is not monotonically beneficial.
+
+\begin{table}[htbp]
+\centering
+\caption{Five-fold COVID-19 augmentation Macro-F1. These are Real+Synthetic$\rightarrow$Real results and are not directly comparable with the standalone-synthetic TSTR studies below.}
+\label{tab:dacpf}
+\begin{tabular}{lrr}
+\toprule
+Condition & CatBoost & XGBoost\\
+\midrule
+Real only & 0.4740 & 0.4759\\
+Real + standard CTGAN & 0.5262 & 0.5255\\
+Real + age-filtered CTGAN & 0.5257 & 0.4983\\
+Real + disease-filtered CTGAN & \textbf{0.5771} & \textbf{0.5339}\\
+Real + combined DACPF & 0.5256 & 0.5204\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.75\textwidth]{covid_dacpf_summary.pdf}
+\caption{COVID-19 DACPF Macro-F1 averaged across CatBoost and XGBoost. The classifier-specific values in Table~\ref{tab:dacpf} show why the average should not be interpreted as a universal anchor effect.}
+\label{fig:dacpf}
+\end{figure}
+
+This stage ruled out a simple monotonic story in which balancing, generating more cases, or imposing more domain constraints necessarily improves prediction. Explainability and neighbourhood notebooks were then used to examine diversity, class-wise recall, feature-importance shifts, silhouette, nearest-neighbour label agreement, and hypothesis margin. Because some of these analyses used representative folds or earlier configurations, they establish the diagnostic rationale rather than a new numerical result. Their scientific implication was that weak or unstable class geometry remained after augmentation. That observation led to the working hypothesis that class overlap, rather than imbalance alone, was limiting synthetic-to-real transfer.
+
+\section{Testing separability as an explicit generation objective}
+
+SepAware is the intervention implied by that diagnosis. It does not change the target class counts; it asks whether records selected for label-consistent geometry transfer better to held-out real cases. The fixed-lambda experiment fits the complete pipeline independently in five stratified folds. Table~\ref{tab:fixedutility} reports classifier-averaged fold means and 95\% $t$ intervals. On COVID-19, the balanced setting reaches 0.5492 Macro-F1, but its interval is wide. On Vigitel, both the varied grid and fixed high-separability setting reach approximately 0.58 and outperform ordinary CTGAN in all ten matched fold--classifier comparisons. The varied-grid result remains exploratory because configuration selection and performance reporting use the same folds.
 
 \begin{table}[htbp]
 \centering
@@ -33,7 +65,7 @@ Dataset & Training data & Mean & 95\% half-width\\
 \label{fig:fixedutility}
 \end{figure}
 
-Table~\ref{tab:lambda} reports the highest mean selection scores from the same run. Quality varies little, whereas SI and HM respond strongly to separability pressure. These geometric criteria explain which records are selected; they do not by themselves establish clinical validity.
+Table~\ref{tab:lambda} reports the highest mean selection scores from the same run. The repository composite quality varies little, whereas SI and HM respond strongly to separability pressure. Figure~\ref{fig:lambda-tradeoff} makes the same point over the grid: global fidelity is comparatively stable while separability changes. This is evidence that the selector controls a property not captured by the composite quality score. It is not evidence that the selected records are clinically representative.
 
 \begin{table}[htbp]
 \centering
@@ -55,8 +87,6 @@ Vigitel & $(1.0,0.0)$ & 0.966 & 0.811 & 0.822 & 2.116\\
 }
 \end{table}
 
-Figure~\ref{fig:lambda-tradeoff} shows the five-fold mean fidelity--separability surface. Marker size denotes anchor pressure. Quality changes little while separability varies substantially, demonstrating why a global fidelity score alone cannot select a task-appropriate dataset.
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.88\textwidth]{lambda_fidelity_separability.pdf}
@@ -64,9 +94,9 @@ Figure~\ref{fig:lambda-tradeoff} shows the five-fold mean fidelity--separability
 \label{fig:lambda-tradeoff}
 \end{figure}
 
-\section{Latest replicated factorial experiment}
+\section{Attributing the gain: replicated factorial experiment}
 
-Figure~\ref{fig:foldprofiles} displays all 40 responses from the most recently completed experiment. COVID fold profiles cross and show substantial baseline variation. Vigitel exhibits a stable step when separability is enabled.
+The fixed-lambda results raised a sharper causal question about the algorithm: was the apparent gain produced by separability pressure, anchor pressure, or their interaction? The replicated $2^2$ experiment answers this component-level question under four predeclared settings. Figure~\ref{fig:foldprofiles} displays all 40 fold responses. COVID-19 profiles cross and exhibit substantial fold variation; Vigitel exhibits a stable step when separability is enabled.
 
 \begin{figure}[htbp]
 \centering
@@ -89,7 +119,9 @@ Vigitel & 0.470 & 0.480 & 0.579 & 0.576\\
 \end{tabular}
 \end{table}
 
-The blocked raw-scale ANOVA in Table~\ref{tab:anova} is the primary inferential analysis. For COVID, none of the treatment effects is significant and residual error accounts for 81.53\% of experimental variation after separating the fold block. For Vigitel, separability accounts for 96.00\% and is highly significant; anchor and interaction are negligible. The log analysis yields the same scientific conclusion.
+The condition means in Table~\ref{tab:conditionmeans} show the contrast directly. In Vigitel, enabling separability increases the mean from approximately 0.47--0.48 to 0.576--0.579, whereas adding anchors makes little difference. COVID-19 shows no corresponding ordering: separability-only is the lowest condition mean and the ``both'' condition approximately returns to realism-only performance.
+
+The blocked raw-scale ANOVA in Table~\ref{tab:anova} is the primary component analysis. For COVID-19, none of the treatment effects is significant and residual error accounts for 81.53\% of treatment-plus-error variation after separating the fold block. For Vigitel, separability accounts for 96.00\% and is highly significant; anchor and interaction contributions are negligible. The log-scale model gives the same scientific conclusion. The experiment therefore supports H2 for Vigitel, rejects a dataset-independent version of H2, and supports H3.
 
 \begin{table}[htbp]
 \centering
@@ -137,34 +169,10 @@ Vigitel & log & .8625 & .7463 & .6834 & .0237 & variance flag\\
 }
 \end{table}
 
-Normality tests do not reject for either dataset. Vigitel's groupwise robust tests do not reject equal variance, but Breusch--Pagan does; the log transform does not resolve the conflict. Most importantly, independence is not established because the CV training sets overlap. Very small Vigitel residual error should therefore be audited rather than celebrated uncritically.
+Normality tests do not reject for either dataset. Vigitel's groupwise robust tests do not reject equal variance, but Breusch--Pagan does; the log transform does not resolve the conflict. More importantly, independence is not established because cross-validation training sets overlap and the four conditions within each fold share a candidate pool. The very small Vigitel residual should therefore be tested across independent generator and partition seeds before it is treated as a stable population effect.
 
-\section{Completed COVID causal-anchor augmentation}
+\section{What the completed evidence establishes}
 
-Table~\ref{tab:dacpf} reports the rerun five-fold COVID augmentation experiment. Standard CTGAN improves mean Macro-F1 relative to no augmentation for both locally available classifiers. Age-only and combined filtering do not improve on standard CTGAN. Disease-anchor filtering adds 0.0508 for CatBoost and 0.0084 for XGBoost. TabPFN is omitted because its externally supplied pretrained model was unavailable in the reproducible local environment; older TabPFN values are not mixed with this rerun.
+The experiments form a coherent progression. Rebalancing and unconstrained augmentation did not make utility reliably high; domain filters sometimes helped but did not behave monotonically; diagnostic analyses implicated class overlap; SepAware then improved Vigitel TSTR while measured composite fidelity remained broadly stable; and the factorial study attributed that gain to separability rather than anchors. The COVID-19 null result is equally informative: explicit separability is not sufficient when the positive class is small, heterogeneous, or weakly represented.
 
-\begin{table}[htbp]
-\centering
-\caption{Rerun COVID augmentation Macro-F1 (five-fold means) from the exported DACPF summary.}
-\label{tab:dacpf}
-\begin{tabular}{lrr}
-\toprule
-Condition & CatBoost & XGBoost\\
-\midrule
-Real only & 0.4740 & 0.4759\\
-Real + standard CTGAN & 0.5262 & 0.5255\\
-Real + age-filtered CTGAN & 0.5257 & 0.4983\\
-Real + disease-filtered CTGAN & \textbf{0.5771} & \textbf{0.5339}\\
-Real + combined DACPF & 0.5256 & 0.5204\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.75\textwidth]{covid_dacpf_summary.pdf}
-\caption{Rerun COVID DACPF Macro-F1 averaged across CatBoost and XGBoost. This compact average does not replace the classifier-specific values in Table~\ref{tab:dacpf}.}
-\label{fig:dacpf}
-\end{figure}
-
-The causal-anchor result is therefore promising but negative in an important sense: the disease anchors help, whereas adding age removes the gain. More constraints do not monotonically improve utility. The result supports studying causal plausibility as a regulariser and diagnostic, not claiming the current filter as a universally superior causal generator.
+The evidence does not yet show that SepAware recovers clinically meaningful signal. An alternative explanation is that it deletes ambiguous observations and manufactures an easier classification problem. Nor does the current factorial design establish generalisation beyond CTGAN, these datasets, these classifiers, or the recorded seeds. These are not peripheral limitations; they define the tests required to turn the present method into a contribution to knowledge.
