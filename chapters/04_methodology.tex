@@ -3,7 +3,7 @@
 
 \section{Research design and experimental logic}
 
-The methodology is organised as a sequence of tests of one proposed mechanism, rather than as a catalogue of models. The first stage asks whether changing class frequency through resampling or CTGAN augmentation is sufficient. The second asks whether domain-informed candidate filtering supplies the missing structure. The third diagnoses the class geometry that remains after augmentation. The fourth intervenes directly on that geometry through \sepa{}. Finally, the factorial experiment removes one component at a time to determine whether separability, anchors, or their interaction accounts for the observed utility. This sequence links observation, diagnosis, intervention, and mechanism.
+The experiments were carried out in the order shown in this chapter. Resampling and CTGAN augmentation were first used to change the amount of minority data. Domain-informed candidate filtering was then tested to see whether more targeted synthetic cases were useful. After these approaches gave uneven results, the geometry of the two classes was examined directly. This analysis led to SepAware. The later factorial experiment varied the separability and anchor components independently to determine which part of the score was associated with the improvement.
 
 Earlier exploratory notebooks were used to form the separability hypothesis but are not treated as confirmatory estimates. The numerical results reported in Chapter~\ref{chap:completed} come from the leakage-controlled five-fold runs identified in Appendix~\ref{app:audit}.
 
@@ -89,7 +89,7 @@ Let $A\in\{-1,+1\}$ encode separability pressure and $B\in\{-1,+1\}$ anchor pres
 y_{ijk}=\mu+q_A A_i+q_B B_j+q_{AB}A_iB_j+\gamma_k+\varepsilon_{ijk},
 \label{eq:blocked}
 \end{equation}
-where $\gamma_k$ is a fixed fold block. The high-minus-low factorial effects are $2q_A$, $2q_B$, and $2q_{AB}$. Type-II ANOVA partitions sums of squares among factors, interaction, fold, and residual error. The primary variation percentages exclude the fold block from the denominator so that factor contributions are compared with experimental error. A slide-style unblocked $2^2r$ calculation is retained in the audit outputs, but Equation~\ref{eq:blocked} is more defensible for paired CV conditions.
+where $\gamma_k$ is a fixed fold block. The high-minus-low factorial effects are $2q_A$, $2q_B$, and $2q_{AB}$. Type-II ANOVA partitions sums of squares among factors, interaction, fold, and residual error. The primary variation percentages exclude the fold block from the denominator so that factor contributions are compared with experimental error. A slide-style unblocked $2^2r$ calculation is retained in the audit outputs. Equation~\ref{eq:blocked} is used in the manuscript because the conditions are paired within each cross-validation fold.
 
 Raw and log responses are analysed. Residual normality is assessed using Q--Q plots, Shapiro--Wilk and Jarque--Bera tests. Constant variance is assessed with median-centred Levene (Brown--Forsythe), Fligner--Killeen, and Breusch--Pagan tests. Durbin--Watson and lag-one Ljung--Box tests diagnose ordering-related serial patterns, but cannot establish independence. Different five-fold training sets overlap by 75\%, and conditions within a fold are paired; inference is therefore exploratory.
 
