@@ -21,7 +21,7 @@ TSTR directly probes whether relations learned from synthetic data transfer to r
 
 Class imbalance changes both training and evaluation. Accuracy can remain high when minority recall is poor; macro-F1 gives equal weight to classes, and AUPRC is often more informative than AUROC when the positive outcome is rare \citep{saito2015}. Conventional resampling includes random oversampling and SMOTE \citep{chawla2002}, but interpolated or generated points can distort heterogeneous minority subgroups. Reviews of imbalanced learning emphasise that sampling, costs, thresholds, and evaluation must be matched to the application \citep{he2009}.
 
-Synthetic augmentation may increase sample count without increasing information. The central question is therefore not whether the generated dataset is balanced, but whether the minority conditional distribution $p(x\mid y=1)$ and its overlap with $p(x\mid y=0)$ are preserved well enough to improve performance on held-out real cases. SepAware addresses this gap by selecting label-plausible candidates while explicitly retaining a realism term and target-class counts.
+Synthetic augmentation may increase sample count without increasing information. What matters for prediction is whether the minority conditional distribution $p(x\mid y=1)$ and its overlap with $p(x\mid y=0)$ are preserved well enough for a model to perform on held-out real cases. SepAware tests this idea by selecting label-plausible candidates while retaining a realism term and the target-class counts.
 
 \section{Causal structure and generative modelling}
 
@@ -36,4 +36,3 @@ Differential privacy bounds the effect of any single training record on an algor
 \section{Research gap}
 
 The literature leaves a practical gap at the intersection of four issues: rare clinical outcomes, transparent post-generation control, causal plausibility, and cross-dataset validation. Existing generators optimise distribution learning; imbalance methods optimise prediction; causal generators often assume a trusted graph; evaluation frameworks diagnose outputs after the fact. This PhD asks whether these components can be connected into an auditable pipeline in which each selection pressure has a measurable effect, and in which improved TSTR utility must survive tests of fidelity, subgroup structure, causal consistency, external validation, and privacy.
-

@@ -1,7 +1,7 @@
 \chapter{Research Programme to Establish Generality and Clinical Validity}
 \label{chap:future}
 
-The remaining PhD is organised as four connected studies. Each addresses a rival explanation raised by the completed work, and each supplies evidence needed by the next. The programme moves from mechanism identification, through confirmatory benchmarking and safety evaluation, to a new constrained generator and external validation.
+Four studies are proposed for the remaining PhD. The first two test whether the current SepAware result is reproducible and whether it can be separated from the effects of imbalance and class overlap. The third adds causal, clinical, and privacy evaluation. The final study uses the findings from these experiments to develop and externally evaluate a constrained generator.
 
 \section{Study 1: Separate imbalance from intrinsic class overlap}
 
@@ -13,7 +13,7 @@ The remaining PhD is organised as four connected studies. Each addresses a rival
 
 \textbf{Evaluation.} Estimate Macro-F1, minority F1, AUPRC, calibration, boundary-stratified error, and sample efficiency over repeated partition and model seeds. Fit a hierarchical interaction model for imbalance, overlap, method, classifier, and dataset.
 
-\textbf{Expected contribution.} This study will identify when separability is a genuine missing objective rather than a proxy for class rebalancing.
+The study should clarify whether separability contributes information beyond that obtained by changing the class ratio.
 
 \section{Study 2: Confirm utility without minority-mode collapse}
 
@@ -25,7 +25,7 @@ The remaining PhD is organised as four connected studies. Each addresses a rival
 
 \textbf{Evaluation.} Report Macro-F1, minority precision/recall/F1, AUROC, AUPRC, calibration, decision-curve utility, class-conditional fidelity, coverage, discriminator AUC, and seed-level uncertainty. Analyse errors by distance to the real training boundary and by minority cluster. Use paired hierarchical bootstrap or mixed-effects models retaining dataset, partition, fold, generator seed, generator, and classifier.
 
-\textbf{Expected contribution.} This study will establish the reproducibility envelope and failure modes of separability-aware selection, including whether its gains reflect shortcut amplification or loss of ambiguous patients.
+These experiments will show how sensitive the result is to the dataset, generator, classifier, and random seed. They will also test whether improved utility is accompanied by shortcut amplification or loss of ambiguous patients.
 
 \section{Study 3: Test causal, clinical, and privacy consistency}
 
@@ -37,7 +37,7 @@ The remaining PhD is organised as four connected studies. Each addresses a rival
 
 \textbf{Evaluation.} Compare synthetic-to-real graph discrepancy with real bootstrap variability. Include permuted-label and DAG-violating negative controls. Clinicians will conduct blinded case-level plausibility and cohort-relationship review. Membership inference, attribute inference, exact/near duplication, and rarity-stratified nearest-neighbour risk will assess disclosure; differentially private variants will provide privacy-budget comparisons.
 
-\textbf{Expected contribution.} The result will be an uncertainty-aware evaluation framework that separates clinical plausibility, causal consistency, and privacy from geometric separability.
+Clinical plausibility, causal consistency, and privacy will be reported separately from geometric separability, rather than combined into a single score.
 
 \section{Study 4: Causally constrained generation and external validation}
 
@@ -49,14 +49,14 @@ The remaining PhD is organised as four connected studies. Each addresses a rival
 
 \textbf{Evaluation.} Use the full Study~2 utility panel and Study~3 causal, clinical, and privacy metrics, with ablations for every constraint. Produce Pareto fronts across fidelity, utility, causal consistency, subgroup disparity, and attack success. Semi-synthetic data will support causal-truth claims; observational data will support only plausibility and transfer claims.
 
-\textbf{Expected contribution.} This study provides the thesis's central methodological and external-validity test: whether utility-aware, uncertainty-constrained synthesis generalises beyond the dataset and generator from which SepAware emerged.
+This final study will test whether the ideas developed with SepAware still hold when they are incorporated into a different generator and evaluated under external distribution shift.
 
 \section{Decision criteria and thesis-level contribution}
 
-SepAware will be considered supported only if its utility advantage persists across prespecified seeds and classifiers, does not materially degrade class-conditional coverage or calibration, survives shortcut controls, and transfers to external real data. Causal constraints will be retained only if they improve consistency beyond association-matched controls. Privacy conclusions will be limited to the stated threat model and, where used, differential-privacy budget.
+Support for SepAware will require more than a higher mean Macro-F1. The advantage should persist across prespecified seeds and classifiers, without a material loss of class-conditional coverage or calibration, and should survive shortcut controls and external evaluation. Causal constraints will be retained only if they improve consistency beyond association-matched controls. Any privacy conclusion will be limited to the stated threat model and, where applicable, the differential-privacy budget.
 
-If these criteria are met, the contribution to knowledge will comprise: (i) evidence that separability is a controllable determinant of synthetic-to-real utility distinct from class prevalence and aggregate fidelity; (ii) a validated selection framework that balances utility with minority diversity and realism; (iii) an uncertainty-aware causal and clinical evaluation framework; and (iv) a causally constrained generative method evaluated under external shift and explicit privacy risk. If some criteria fail, the negative boundary conditions will remain a substantive contribution by showing when separability optimisation should not be used.
+If these criteria are met, the PhD will provide evidence that separability affects synthetic-to-real utility independently of class prevalence and aggregate fidelity. It will also produce a selection method evaluated for minority diversity and realism, a procedure for causal and clinical assessment, and a constrained generator tested under external shift and an explicit privacy threat model. Some of the criteria may not be met. In that case, the experiments will still identify the settings in which separability optimisation is unreliable or inappropriate.
 
 \section{Publication pathway}
 
-The nearest publication is a rigorous cross-dataset evaluation of transparent selection guided by class separability. Its novelty is not a new GAN architecture, but controlled evidence that class-boundary preservation is independently tunable, together with factorial attribution and a clinically important failure analysis. Before submission, Study~1 and the confirmatory portion of Study~2 are essential, as are class-conditional fidelity, minority/AUPRC metrics, privacy attacks, and at least one external validation. The separate CBM readiness note records the proposed title, current support, missing experiments, and likely reviewer concerns.
+The most immediate paper would evaluate post-generation selection guided by class separability across several datasets. The paper would centre on the factorial analysis and on the difference between the Vigitel and COVID-19 results, rather than presenting SepAware as a new GAN architecture. Study~1 and the confirmatory part of Study~2 are needed before submission, together with class-conditional fidelity, minority and AUPRC metrics, privacy attacks, and at least one external validation. The separate CBM readiness note records the proposed title, current evidence, missing experiments, and likely reviewer concerns.
